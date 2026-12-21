@@ -61,6 +61,8 @@ export function stainValue(stainBadge: string, stainName: string): string {
  * annotated; the label and its tooltip say so rather than implying the stain
  * is known.
  */
+export const IHC_STAIN_UNCERTAIN_SUFFIX = 'antibody unknown';
+
 export const IHC_STAIN_UNCERTAIN_NOTE =
     'We are working on annotating these slides with the specific IHC stain used and hope to have results within the coming weeks. Please reach out with any questions.';
 

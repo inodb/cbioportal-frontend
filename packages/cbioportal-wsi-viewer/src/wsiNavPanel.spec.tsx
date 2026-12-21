@@ -1029,6 +1029,88 @@ describe('WsiNavPanel', () => {
         expect(hasTestId(renderer, 'wsi-filtered-slide-count')).toBe(false);
     });
 
+    it('marks an IHC slide with no named stain as antibody unknown, in the label and its tooltip', () => {
+        const sample = makeSample('S-1', [
+            {
+                ...placedSlide('ihc-unnamed', 'BLOCK'),
+                stain_name: 'IHC',
+                stain_group: 'IHC',
+                stain_kind: 'ihc',
+            },
+        ]);
+        const renderer = TestRenderer.create(
+            <WsiNavPanel
+                hierarchy={makeHierarchy([sample])}
+                selectedSlide={null}
+                stainFilter="all"
+                onFilterChange={() => {}}
+                onSelectSlide={() => {}}
+                {...navContext}
+            />
+        );
+
+        const item = renderer.root.findByProps({
+            'data-testid': 'wsi-slide-item-ihc-unnamed',
+        });
+        expect(flattenRenderedText(item.children[0])).toContain(
+            'IHC (antibody unknown)'
+        );
+
+        const tooltip = renderer.root.findAllByType(DefaultTooltip).find(
+            node =>
+                node.findAllByProps({
+                    'data-testid': 'wsi-slide-item-ihc-unnamed',
+                }).length > 0
+        )!;
+        const tooltipText = flattenRenderedText(
+            TestRenderer.create(tooltip.props.overlay).toJSON()
+        );
+        expect(tooltipText).toContain('Stain: IHC (antibody unknown)');
+        expect(tooltipText).toContain(
+            'We are working on annotating these slides with the specific IHC stain used'
+        );
+    });
+
+    it('leaves a named IHC slide alone', () => {
+        const sample = makeSample('S-1', [
+            {
+                ...placedSlide('ihc-named', 'BLOCK'),
+                stain_name: 'PD-L1',
+                stain_group: 'IHC',
+                stain_kind: 'ihc',
+            },
+        ]);
+        const renderer = TestRenderer.create(
+            <WsiNavPanel
+                hierarchy={makeHierarchy([sample])}
+                selectedSlide={null}
+                stainFilter="all"
+                onFilterChange={() => {}}
+                onSelectSlide={() => {}}
+                {...navContext}
+            />
+        );
+
+        const item = renderer.root.findByProps({
+            'data-testid': 'wsi-slide-item-ihc-named',
+        });
+        expect(flattenRenderedText(item.children[0])).not.toContain(
+            'antibody unknown'
+        );
+
+        const tooltip = renderer.root.findAllByType(DefaultTooltip).find(
+            node =>
+                node.findAllByProps({
+                    'data-testid': 'wsi-slide-item-ihc-named',
+                }).length > 0
+        )!;
+        const tooltipText = flattenRenderedText(
+            TestRenderer.create(tooltip.props.overlay).toJSON()
+        );
+        expect(tooltipText).toContain('Stain: PD-L1');
+        expect(tooltipText).not.toContain('antibody unknown');
+    });
+
     it('classifies by the resolved stain flags, not the source stain group, for slides and facet counts', () => {
         const sample = makeSample('S-1', [
             makeSlide({

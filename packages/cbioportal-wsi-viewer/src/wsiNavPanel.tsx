@@ -23,7 +23,13 @@ import {
     fmtFileSize,
     stainQualifier,
 } from './wsiNavUtils';
-import { getStainDotColor } from './wsiMetaUtils';
+import {
+    getStainBadge,
+    getStainDotColor,
+    hasUncertainIhcStain,
+    IHC_STAIN_UNCERTAIN_NOTE,
+    IHC_STAIN_UNCERTAIN_SUFFIX,
+} from './wsiMetaUtils';
 import { partDisplayName } from './wsiSpecimenUtils';
 import { scheduleThumbnailRequest } from './thumbnailRequestLimiter';
 import { getWsiSlideSource } from './wsiAuth';
@@ -1031,10 +1037,12 @@ function SlideItem({
     const blockMeaning = !partDesc ? decodeBlockCode(blockLabel) : null;
     const stainLabel = cleanStain(slide.stain_name);
     const rawGroup = (slide.stain_group || '').toLowerCase();
-    const stainText =
-        isHE && (rawGroup === '' || rawGroup.startsWith('h&e'))
-            ? stainQualifier(slide.stain_group)
-            : stainLabel;
+    const stainUncertain = hasUncertainIhcStain(slide);
+    const stainText = stainUncertain
+        ? `${getStainBadge(slide)} (${IHC_STAIN_UNCERTAIN_SUFFIX})`
+        : isHE && (rawGroup === '' || rawGroup.startsWith('h&e'))
+        ? stainQualifier(slide.stain_group)
+        : stainLabel;
     // Every slide reads the same way: its block as the title and its stain beneath.
     const primaryLabel = blockLabel || stainText || 'Slide';
     const subStain = blockLabel ? stainText : null;
@@ -1050,7 +1058,11 @@ function SlideItem({
             : undefined;
 
     const tooltipLines: string[] = [];
-    if (slide.stain_name) tooltipLines.push(`Stain: ${slide.stain_name}`);
+    if (stainUncertain) {
+        tooltipLines.push(`Stain: ${stainText}`);
+    } else if (slide.stain_name) {
+        tooltipLines.push(`Stain: ${slide.stain_name}`);
+    }
     if (blockLabel) tooltipLines.push(`Block: ${blockLabel}`);
     const partName = partDisplayName(slide);
     if (partName) {
@@ -1076,6 +1088,7 @@ function SlideItem({
                             {matchBadge.level}-matched to this sequenced sample
                         </div>
                     )}
+                    {stainUncertain && <div>{IHC_STAIN_UNCERTAIN_NOTE}</div>}
                 </div>
             }
         >
