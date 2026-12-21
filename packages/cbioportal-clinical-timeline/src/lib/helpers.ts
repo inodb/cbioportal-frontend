@@ -193,11 +193,24 @@ export function getPointInTrimmedSpaceFromScreenRead(
     return result;
 }
 
-export function sortNestedTracks(tracks: TimelineTrackSpecification[]) {
-    // sort nested tracks by start date of first item
-    return _.sortBy(tracks, t =>
-        t.items && t.items.length ? t.items[0].start : 0
+const trackTypeKey = (type: string) => (type || '').trim().toUpperCase();
+
+/**
+ * Nested tracks run in date order, earliest first. `sortOrder` puts the track
+ * types it names first, in its own order; the rest keep date order behind them.
+ */
+export function sortNestedTracks(
+    tracks: TimelineTrackSpecification[],
+    sortOrder?: string[]
+) {
+    const rank = new Map(
+        (sortOrder || []).map((type, index) => [trackTypeKey(type), index])
     );
+    const unranked = rank.size;
+    return _.sortBy(tracks, [
+        t => rank.get(trackTypeKey(t.type)) ?? unranked,
+        t => (t.items && t.items.length ? t.items[0].start : 0),
+    ]);
 }
 
 export function formatDate(dayCount: number) {
@@ -246,7 +259,10 @@ function flattenTrack(
     if (track.tracks) {
         if (!isTrackCollapsed(track.uid)) {
             // if track is not collapsed, then sort nested tracks and recurse
-            const sortedNestedTracks = sortNestedTracks(track.tracks);
+            const sortedNestedTracks = sortNestedTracks(
+                track.tracks,
+                track.nestedTrackSortOrder
+            );
             ret.push(
                 ..._.flatMap(sortedNestedTracks, t =>
                     flattenTrack(t, indent + 17, isTrackCollapsed)

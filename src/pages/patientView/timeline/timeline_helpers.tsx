@@ -153,6 +153,51 @@ export function configureTimelineToxicityColors(baseConfig: ITimelineConfig) {
     };
 }
 
+/**
+ * Sub-tracks of the Diagnosis track, in the order MSK reads them: the primary
+ * diagnosis, then how the disease progressed, then where it is, then status.
+ * Any sub-track not named here follows in date order.
+ */
+const MSK_DIAGNOSIS_TRACK_ORDER = [
+    'Primary',
+    'Progression (Clinical Notes)',
+    'Progression (Radiology Reports)',
+    'Tumor Sites',
+    'Disease Free',
+    'ECOG-KPS Score',
+];
+
+/**
+ * True for the MSK-hosted portals, which share timeline data the public
+ * portals do not have.
+ */
+export function isMskPortalHostname(hostname: string): boolean {
+    return /(^|\.)mskcc\.org$/i.test(hostname);
+}
+
+/**
+ * Timeline configuration specific to the MSK portals: the Biobank Tissue track
+ * holds a long list of specimens and starts collapsed, and the Diagnosis
+ * sub-tracks run in a fixed order rather than by date.
+ */
+export function configureMskTimeline(baseConfig: ITimelineConfig) {
+    baseConfig.trackEventRenderers = baseConfig.trackEventRenderers || [];
+    baseConfig.trackEventRenderers.push(
+        {
+            trackTypeMatch: /^BIOBANK TISSUE$/i,
+            configureTrack: (cat: TimelineTrackSpecification) => {
+                cat.collapsedByDefault = true;
+            },
+        },
+        {
+            trackTypeMatch: /^DIAGNOSIS$/i,
+            configureTrack: (cat: TimelineTrackSpecification) => {
+                cat.nestedTrackSortOrder = MSK_DIAGNOSIS_TRACK_ORDER;
+            },
+        }
+    );
+}
+
 export function configureGenieTimeline(baseConfig: ITimelineConfig) {
     baseConfig.sortOrder = [
         'Sample acquisition',
@@ -420,13 +465,6 @@ export function buildBaseConfig(
                     };
                 },
             },
-            {
-                trackTypeMatch: /^BIOBANK TISSUE$/i,
-                configureTrack: (cat: TimelineTrackSpecification) => {
-                    cat.collapsedByDefault = true;
-                },
-            },
-
             {
                 trackTypeMatch: /SPECIMEN|SAMPLE ACQUISITION|SEQUENCING/i,
                 configureTrack: (cat: TimelineTrackSpecification) => {

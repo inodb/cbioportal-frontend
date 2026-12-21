@@ -20,7 +20,9 @@ import {
     buildBaseConfig,
     configureGenieTimeline,
     configureHtanOhsuTimeline,
+    configureMskTimeline,
     configureTimelineToxicityColors,
+    isMskPortalHostname,
     sortTracks,
 } from 'pages/patientView/timeline/timeline_helpers';
 import { downloadZippedTracks } from './timelineDataUtils';
@@ -64,11 +66,7 @@ const TimelineWrapper: React.FunctionComponent<ITimelineProps> = observer(
             const isHtanOhsuPatient =
                 window.location.href.includes('htan_test_2021') &&
                 window.location.href.includes('HTA9_1');
-            const isToxicityPortal = [
-                'triage.cbioportal.mskcc.org',
-                'cbioportal.mskcc.org',
-                'private.cbioportal.mskcc.org',
-            ].includes(window.location.hostname);
+            const isMskPortal = isMskPortalHostname(window.location.hostname);
 
             const baseConfig: ITimelineConfig = buildBaseConfig(
                 sampleManager,
@@ -106,7 +104,8 @@ const TimelineWrapper: React.FunctionComponent<ITimelineProps> = observer(
                 configureHtanOhsuTimeline(baseConfig);
             }
 
-            if (isToxicityPortal) {
+            if (isMskPortal) {
+                configureMskTimeline(baseConfig);
                 configureTimelineToxicityColors(baseConfig);
             }
 

@@ -1,5 +1,9 @@
 import { assert } from 'chai';
-import { flattenTracks, getTrackUidsCollapsedByDefault } from './helpers';
+import {
+    flattenTracks,
+    getTrackUidsCollapsedByDefault,
+    sortNestedTracks,
+} from './helpers';
 import { configureTracks } from '../configureTracks';
 import { ITimelineConfig, TimelineTrackSpecification } from '../types';
 
@@ -92,5 +96,65 @@ describe('tracks collapsed by default', () => {
         const uids = flattenTracks(tracks, () => false).map(d => d.track.uid);
 
         assert.include(uids, 'BIOBANK TISSUE.Tumor');
+    });
+});
+
+describe('sortNestedTracks', () => {
+    function dated(type: string, start: number): TimelineTrackSpecification {
+        return ({
+            type,
+            uid: type,
+            items: [{ start }],
+        } as unknown) as TimelineTrackSpecification;
+    }
+
+    it('runs tracks in date order when no order is given', () => {
+        const tracks = [dated('B', 20), dated('A', 10)];
+
+        assert.deepEqual(
+            sortNestedTracks(tracks).map(t => t.type),
+            ['A', 'B']
+        );
+    });
+
+    it('puts the named types first, in the order given', () => {
+        const tracks = [
+            dated('Disease Free', 10),
+            dated('Primary', 90),
+            dated('Tumor Sites', 50),
+        ];
+
+        assert.deepEqual(
+            sortNestedTracks(tracks, [
+                'Primary',
+                'Tumor Sites',
+                'Disease Free',
+            ]).map(t => t.type),
+            ['Primary', 'Tumor Sites', 'Disease Free']
+        );
+    });
+
+    it('keeps unnamed types behind the named ones, in date order', () => {
+        const tracks = [
+            dated('Later Extra', 80),
+            dated('Earlier Extra', 20),
+            dated('Primary', 90),
+        ];
+
+        assert.deepEqual(
+            sortNestedTracks(tracks, ['Primary']).map(t => t.type),
+            ['Primary', 'Earlier Extra', 'Later Extra']
+        );
+    });
+
+    it('matches track types whatever their case or padding', () => {
+        const tracks = [dated('Disease Free', 10), dated('  primary  ', 90)];
+
+        assert.deepEqual(
+            sortNestedTracks(tracks, ['Primary', 'Disease Free']).map(
+                t => t.type
+            ),
+            ['  primary  ', 'Disease Free']
+        );
     });
 });

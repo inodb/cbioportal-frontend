@@ -67,6 +67,7 @@ export interface TimelineTrackSpecification {
     getLineChartValue?: (e: TimelineEvent) => number | null;
     trackConf?: ITrackEventConfig;
     collapsedByDefault?: boolean;
+    nestedTrackSortOrder?: string[];
     disableHover?: boolean;
     timelineConfig?: ITimelineConfig;
     eventColorGetter?: TimeLineColorGetter; // overrides the one in timelineConfig
