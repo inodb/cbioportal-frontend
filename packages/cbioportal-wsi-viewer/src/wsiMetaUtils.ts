@@ -56,6 +56,24 @@ export function stainValue(stainBadge: string, stainName: string): string {
         : `${stainBadge} — ${stainName}`;
 }
 
+/**
+ * Slides recorded only as IHC, with no specific stain, are still being
+ * annotated; the label and its tooltip say so rather than implying the stain
+ * is known.
+ */
+export const IHC_STAIN_UNCERTAIN_NOTE =
+    'We are working on annotating these slides with the specific IHC stain used and hope to have results within the coming weeks. Please reach out with any questions.';
+
+export function hasUncertainIhcStain(
+    slide: Pick<Slide, 'stain_kind' | 'stain_name'>
+): boolean {
+    const stainBadge = getStainBadge(slide);
+    return (
+        slide.stain_kind === 'ihc' &&
+        stainValue(stainBadge, cleanStain(slide.stain_name)) === stainBadge
+    );
+}
+
 // Unknown shares Other's dot.
 const STAIN_DOT_COLORS: Record<WsiStainKind, string> = {
     hne: WSI_STAIN_COLORS['H&E'],
@@ -145,6 +163,7 @@ export function buildPathRows(
     const isUnmatchedSample = sample.sample_id === UNMATCHED_SAMPLE_ID;
     const stainBadge = getStainBadge(slide);
     const stainName = cleanStain(slide.stain_name);
+    const stainUncertain = hasUncertainIhcStain(slide);
     const sampleUrl =
         sample.sample_id && !isUnmatchedSample
             ? buildSampleUrl(studyId, sample.sample_id, patientId)
@@ -164,9 +183,13 @@ export function buildPathRows(
         {
             label: 'Stain',
             labelTip: 'Staining protocol used for this slide',
-            value: stainValue(stainBadge, stainName),
+            value: stainUncertain
+                ? `${stainBadge} (stain uncertain)`
+                : stainValue(stainBadge, stainName),
             valueTip: `Stain group: ${stainBadge}. Stain: ${stainName ||
-                '—'}. ${stainHelpText(slide.stain_kind)}`,
+                '—'}. ${stainHelpText(slide.stain_kind)}${
+                stainUncertain ? ` ${IHC_STAIN_UNCERTAIN_NOTE}` : ''
+            }`,
         },
         {
             label: 'Sample',

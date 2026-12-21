@@ -3,6 +3,7 @@ import {
     buildSampleUrl,
     buildSeqRows,
     buildWsiRows,
+    IHC_STAIN_UNCERTAIN_NOTE,
     stainValue,
 } from './wsiMetaUtils';
 import {
@@ -135,6 +136,48 @@ describe('buildPathRows', () => {
         const stainTip = rows.find(row => row.label === 'Stain')?.valueTip;
         expect(stainTip).toContain('Stain group:');
         expect(stainTip).toContain('Hematoxylin and eosin');
+    });
+
+    it('marks an IHC slide with no named stain as uncertain and says why on hover', () => {
+        const rows = buildPathRows(
+            placedSlide('BLOCK', { stain_name: 'IHC', stain_kind: 'ihc' }),
+            sample,
+            'P-1',
+            'study-1'
+        );
+        const stain = rows.find(row => row.label === 'Stain');
+
+        expect(stain?.value).toEqual('IHC (stain uncertain)');
+        expect(stain?.valueTip).toContain(IHC_STAIN_UNCERTAIN_NOTE);
+        expect(
+            stain?.valueTip!.trimEnd().endsWith(IHC_STAIN_UNCERTAIN_NOTE)
+        ).toBe(true);
+    });
+
+    it('leaves a named IHC stain alone', () => {
+        const rows = buildPathRows(
+            placedSlide('BLOCK', { stain_name: 'Ki-67', stain_kind: 'ihc' }),
+            sample,
+            'P-1',
+            'study-1'
+        );
+        const stain = rows.find(row => row.label === 'Stain');
+
+        expect(stain?.value).toEqual('IHC — Ki-67');
+        expect(stain?.valueTip).not.toContain(IHC_STAIN_UNCERTAIN_NOTE);
+    });
+
+    it('leaves an H&E slide alone', () => {
+        const rows = buildPathRows(
+            placedSlide('BLOCK'),
+            sample,
+            'P-1',
+            'study-1'
+        );
+        const stain = rows.find(row => row.label === 'Stain');
+
+        expect(stain?.value).toEqual('H&E');
+        expect(stain?.valueTip).not.toContain(IHC_STAIN_UNCERTAIN_NOTE);
     });
 
     it('links the sample, shows its type on hover and leaves the block to its own row', () => {
