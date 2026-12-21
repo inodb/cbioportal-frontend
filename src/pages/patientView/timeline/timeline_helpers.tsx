@@ -421,6 +421,13 @@ export function buildBaseConfig(
                 },
             },
             {
+                trackTypeMatch: /^BIOBANK TISSUE$/i,
+                configureTrack: (cat: TimelineTrackSpecification) => {
+                    cat.collapsedByDefault = true;
+                },
+            },
+
+            {
                 trackTypeMatch: /SPECIMEN|SAMPLE ACQUISITION|SEQUENCING/i,
                 configureTrack: (cat: TimelineTrackSpecification) => {
                     // we want a custom tooltip for samples, which includes clinical data

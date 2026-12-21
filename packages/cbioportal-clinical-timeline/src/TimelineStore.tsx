@@ -11,6 +11,7 @@ import {
     getFullTicks,
     getPerc,
     getPointInTrimmedSpace,
+    getTrackUidsCollapsedByDefault,
     getTrimmedTicks,
     TIMELINE_TRACK_HEIGHT,
 } from './lib/helpers';
@@ -41,6 +42,9 @@ export class TimelineStore {
             '_expandedTrims' | '_lastHoveredTooltipUid'
         >(this);
         this._data = tracks;
+        getTrackUidsCollapsedByDefault(tracks).forEach(uid =>
+            this.collapsedTracks.set(uid, true)
+        );
 
         (window as any).timelineStore = this;
     }

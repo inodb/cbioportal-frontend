@@ -337,3 +337,12 @@ export function segmentAndSortAttributesForTooltip(
     // now overwrite attributes with first followed by rest list
     return segmentedAttributes.first.concat(segmentedAttributes.rest);
 }
+
+export function getTrackUidsCollapsedByDefault(
+    tracks: TimelineTrackSpecification[]
+): string[] {
+    return _.flatMap(tracks, track => [
+        ...(track.collapsedByDefault ? [track.uid] : []),
+        ...(track.tracks ? getTrackUidsCollapsedByDefault(track.tracks) : []),
+    ]);
+}
