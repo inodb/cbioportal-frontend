@@ -39,6 +39,7 @@ export function buildWsiViewerConfig(): WsiViewerConfig {
         // signs in again the way the portal's own 401s do.
         onSessionExpired: redirectToLogin,
         imageNotice: getServerConfig().wsi_image_notice || undefined,
+        contactEmail: getServerConfig().skin_email_contact || undefined,
     };
 }
 

@@ -46,6 +46,11 @@ export interface WsiViewerConfig {
      * the Details sidebar. Hidden when unset or blank.
      */
     imageNotice?: string;
+    /**
+     * The deployment's contact address, named in notes that ask the reader to
+     * get in touch. Left out when unset or not an address.
+     */
+    contactEmail?: string;
 }
 
 /** Services read by the viewer's module-level caches and controller. */
@@ -57,6 +62,7 @@ export interface WsiViewerRuntime {
     molecular?: WsiMolecularServices;
     onSessionExpired?: () => void;
     imageNotice?: string;
+    contactEmail?: string;
 }
 
 // Resolves the global at call time so a replaced `window.fetch` is used.
@@ -106,6 +112,7 @@ export function configureWsiViewerRuntime(config: WsiViewerConfig): void {
         molecular: config.molecular,
         onSessionExpired,
         imageNotice: config.imageNotice?.trim() || undefined,
+        contactEmail: config.contactEmail?.trim() || undefined,
     };
 }
 

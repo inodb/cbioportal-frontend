@@ -63,8 +63,21 @@ export function stainValue(stainBadge: string, stainName: string): string {
  */
 export const IHC_STAIN_UNCERTAIN_SUFFIX = 'antibody unknown';
 
-export const IHC_STAIN_UNCERTAIN_NOTE =
-    'We are working on annotating these slides with the specific IHC stain used and hope to have results within the coming weeks. Please reach out with any questions.';
+const IHC_STAIN_UNCERTAIN_TEXT =
+    'We are working on annotating these slides with the specific IHC stain used and hope to have results within the coming weeks. Please reach out with any questions';
+
+/**
+ * The note, naming the portal's contact address when one is configured. A
+ * contact that is not an address (the portal default spells one out in words)
+ * is left out.
+ */
+export function ihcStainUncertainNote(): string {
+    const contact = getWsiViewerRuntime().contactEmail?.trim();
+    const address = contact && contact.includes('@') ? contact : '';
+    return `${IHC_STAIN_UNCERTAIN_TEXT}${address ? ` (${address})` : ''}.`;
+}
+
+export const IHC_STAIN_UNCERTAIN_NOTE = `${IHC_STAIN_UNCERTAIN_TEXT}.`;
 
 export function hasUncertainIhcStain(
     slide: Pick<Slide, 'stain_kind' | 'stain_name'>
@@ -190,7 +203,7 @@ export function buildPathRows(
                 : stainValue(stainBadge, stainName),
             valueTip: `Stain group: ${stainBadge}. Stain: ${stainName ||
                 '—'}. ${stainHelpText(slide.stain_kind)}`,
-            valueNote: stainUncertain ? IHC_STAIN_UNCERTAIN_NOTE : undefined,
+            valueNote: stainUncertain ? ihcStainUncertainNote() : undefined,
         },
         {
             label: 'Sample',

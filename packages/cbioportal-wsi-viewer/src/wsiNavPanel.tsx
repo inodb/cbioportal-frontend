@@ -27,7 +27,7 @@ import {
     getStainBadge,
     getStainDotColor,
     hasUncertainIhcStain,
-    IHC_STAIN_UNCERTAIN_NOTE,
+    ihcStainUncertainNote,
     IHC_STAIN_UNCERTAIN_SUFFIX,
 } from './wsiMetaUtils';
 import { partDisplayName } from './wsiSpecimenUtils';
@@ -1090,7 +1090,7 @@ function SlideItem({
                     )}
                     {stainUncertain && (
                         <div style={{ marginTop: 6, fontStyle: 'italic' }}>
-                            {IHC_STAIN_UNCERTAIN_NOTE}
+                            {ihcStainUncertainNote()}
                         </div>
                     )}
                 </div>

@@ -152,6 +152,44 @@ describe('buildPathRows', () => {
         expect(stain?.valueTip).not.toContain(IHC_STAIN_UNCERTAIN_NOTE);
     });
 
+    it("names the portal's contact address in the note", () => {
+        configureWsiViewerRuntime({
+            buildApiUrl: path => `/${path}`,
+            contactEmail: 'cdsi@mskcc.org',
+        });
+
+        const rows = buildPathRows(
+            placedSlide('BLOCK', { stain_name: 'IHC', stain_kind: 'ihc' }),
+            sample,
+            'P-1',
+            'study-1'
+        );
+
+        expect(rows.find(row => row.label === 'Stain')?.valueNote).toEqual(
+            'We are working on annotating these slides with the specific IHC stain used and hope to have results within the coming weeks. Please reach out with any questions (cdsi@mskcc.org).'
+        );
+        resetWsiViewerRuntime();
+    });
+
+    it('leaves out a contact that is not an address', () => {
+        configureWsiViewerRuntime({
+            buildApiUrl: path => `/${path}`,
+            contactEmail: 'cbioportal at googlegroups dot com',
+        });
+
+        const rows = buildPathRows(
+            placedSlide('BLOCK', { stain_name: 'IHC', stain_kind: 'ihc' }),
+            sample,
+            'P-1',
+            'study-1'
+        );
+
+        expect(rows.find(row => row.label === 'Stain')?.valueNote).toEqual(
+            IHC_STAIN_UNCERTAIN_NOTE
+        );
+        resetWsiViewerRuntime();
+    });
+
     it('leaves a named IHC stain alone', () => {
         const rows = buildPathRows(
             placedSlide('BLOCK', { stain_name: 'Ki-67', stain_kind: 'ihc' }),
