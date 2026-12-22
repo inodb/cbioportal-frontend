@@ -30,6 +30,7 @@ import {
     ihcStainUncertainNote,
     IHC_STAIN_UNCERTAIN_SUFFIX,
 } from './wsiMetaUtils';
+import { renderNoteWithMailto } from './wsiNoteText';
 import { partDisplayName } from './wsiSpecimenUtils';
 import { scheduleThumbnailRequest } from './thumbnailRequestLimiter';
 import { getWsiSlideSource } from './wsiAuth';
@@ -1071,6 +1072,8 @@ function SlideItem({
     if (mag) tooltipLines.push(`Magnification: ${mag}`);
     if (sz !== '—') tooltipLines.push(`Size: ${sz}`);
 
+    const stopSlideSelect = (e: React.SyntheticEvent) => e.stopPropagation();
+
     const borderColor = selected ? theme.blue : hovered ? '#b9b9b9' : '#d6d6d6';
 
     return (
@@ -1078,6 +1081,8 @@ function SlideItem({
             trigger={['hover']}
             placement="right"
             mouseEnterDelay={0.4}
+            // Long enough to move the pointer onto the note's contact link.
+            mouseLeaveDelay={stainUncertain ? 0.6 : undefined}
             overlay={
                 <div style={{ maxWidth: 280 }}>
                     {tooltipLines.map(line => (
@@ -1089,8 +1094,14 @@ function SlideItem({
                         </div>
                     )}
                     {stainUncertain && (
-                        <div style={{ marginTop: 6, fontStyle: 'italic' }}>
-                            {ihcStainUncertainNote()}
+                        <div
+                            style={{ marginTop: 6, fontStyle: 'italic' }}
+                            // The overlay sits inside this slide's React tree,
+                            // so a click on the link would select the slide.
+                            onClick={stopSlideSelect}
+                            onKeyDown={stopSlideSelect}
+                        >
+                            {renderNoteWithMailto(ihcStainUncertainNote())}
                         </div>
                     )}
                 </div>

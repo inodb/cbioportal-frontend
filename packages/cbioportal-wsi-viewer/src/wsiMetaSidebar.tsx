@@ -10,6 +10,7 @@ import {
 import { WSI_THEME } from './wsiTheme';
 import { useWsiPanelFlag, WsiPanelHeader } from './wsiPanelChrome';
 import { splitImageNotice, wsiImageNoticeDismissedKey } from './wsiImageNotice';
+import { renderNoteWithMailto } from './wsiNoteText';
 
 const SIDEBAR_COLORS = WSI_THEME;
 
@@ -168,6 +169,8 @@ function WithTip({
         <DefaultTooltip
             trigger={['hover']}
             placement="left"
+            // Long enough to move the pointer onto a note's contact link.
+            mouseLeaveDelay={note ? 0.6 : undefined}
             overlay={
                 <span style={{ display: 'block', maxWidth: 280 }}>
                     {tip}
@@ -179,7 +182,7 @@ function WithTip({
                                 fontStyle: 'italic',
                             }}
                         >
-                            {note}
+                            {renderNoteWithMailto(note)}
                         </span>
                     )}
                 </span>
