@@ -16,6 +16,7 @@ interface IUsageAgreement {
     useCheckboxes?: boolean;
     expirationInDays?: number;
     dismissButtonText?: string;
+    title?: string;
 }
 
 @observer
@@ -127,7 +128,7 @@ export default class UsageAgreement extends React.Component<
                                 id="contained-modal-title"
                                 style={{ textAlign: 'center' }}
                             >
-                                Dismiss Agreement
+                                {this.props.title || 'Dismiss Agreement'}
                             </Modal.Title>
                         </Modal.Header>
                         <Modal.Body style={{ textAlign: 'left' }}>
@@ -135,6 +136,7 @@ export default class UsageAgreement extends React.Component<
                                 this.props.clauses.map((label, i) => {
                                     return (
                                         <Checkbox
+                                            key={`clause${i}`}
                                             onClick={() => {
                                                 this.handleChecked(`item${i}`);
                                             }}
@@ -146,8 +148,10 @@ export default class UsageAgreement extends React.Component<
 
                             {this.props.useCheckboxes === false && (
                                 <ul>
-                                    {this.props.clauses.map(label => {
-                                        return <li>{label}</li>;
+                                    {this.props.clauses.map((label, i) => {
+                                        return (
+                                            <li key={`clause${i}`}>{label}</li>
+                                        );
                                     })}
                                 </ul>
                             )}

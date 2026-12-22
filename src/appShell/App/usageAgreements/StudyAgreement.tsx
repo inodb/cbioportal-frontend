@@ -4,8 +4,9 @@ import { getServerConfig } from 'config/config';
 import { getBrowserWindow } from 'cbioportal-frontend-commons';
 import expiredStorage from 'expired-storage';
 
+// Bumped with the agreement's terms, so everyone agrees to the current ones.
 const STUDY_VIEW_WARNING_PERSISTENCE_KEY =
-    'private_study_link_warning_dismissed2';
+    'private_study_link_warning_dismissed3';
 
 export function shouldShowStudyViewWarning() {
     // we want to show a warning message on private cbioportal instances
@@ -42,6 +43,7 @@ export const StudyAgreement: React.FunctionComponent<{}> = function({}) {
                     .
                 </>
             }
+            title={'Data Use Agreement'}
             dismissButtonText={'Acknowledge'}
             persistenceKey={STUDY_VIEW_WARNING_PERSISTENCE_KEY}
             expirationInDays={90}
@@ -81,6 +83,19 @@ export const StudyAgreement: React.FunctionComponent<{}> = function({}) {
                     de-identified research or already have an approved IRB
                     protocol to cover federally funded or research that uses
                     PHI.
+                </>,
+                <>
+                    I understand that data from the MSK Clinical Sequencing
+                    Cohorts, including MSK-IMPACT, MSK-TARGET, and pathology
+                    images, are available to MSK investigators only and are not
+                    to be published or shared with anyone outside of MSK without
+                    permission.
+                </>,
+                <>
+                    I understand that it is considered standard practice to
+                    involve a collaborator from Biostatistics for review of
+                    statistical analysis prior to publication and the Department
+                    of Pathology when working with pathology images.
                 </>,
             ]}
         />
