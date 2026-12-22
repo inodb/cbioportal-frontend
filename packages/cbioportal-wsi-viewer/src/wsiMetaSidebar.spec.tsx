@@ -8,6 +8,7 @@ import {
     wsiSidebarSectionCollapsedKey,
     wsiSidebarSectionExpandedKey,
 } from './wsiMetaSidebar';
+import { DefaultTooltip } from 'cbioportal-frontend-commons';
 import { splitImageNotice, wsiImageNoticeDismissedKey } from './wsiImageNotice';
 import { WsiClinicalRow } from './wsiViewerTypes';
 
@@ -210,6 +211,47 @@ describe('WsiMetaSidebar clinical show more', () => {
         const renderer = renderSidebar(rows.filter(row => row.more));
         expect(json(renderer)).toContain('—');
         expect(json(renderer)).toContain('Show 2 more');
+    });
+});
+
+describe('WsiMetaSidebar value note', () => {
+    it("sets a row's note in italics under its tooltip", () => {
+        const renderer = TestRenderer.create(
+            <WsiMetaSidebar
+                width={300}
+                showImageProperties={false}
+                wsiRows={[]}
+                showPathology={true}
+                pathRows={[
+                    {
+                        label: 'Stain',
+                        value: 'IHC (antibody unknown)',
+                        valueTip: 'Stain group: IHC.',
+                        valueNote: 'Still being annotated.',
+                    },
+                ]}
+                seqRows={[]}
+                sample={null}
+                mutationDataStatus="idle"
+            />
+        );
+
+        const tooltip = renderer.root
+            .findAllByType(DefaultTooltip)
+            .find(
+                node =>
+                    JSON.stringify(
+                        TestRenderer.create(node.props.overlay).toJSON()
+                    ).indexOf('Still being annotated.') >= 0
+            )!;
+        const overlay = TestRenderer.create(tooltip.props.overlay).toJSON();
+        const note = JSON.parse(JSON.stringify(overlay)).children.find(
+            (child: any) =>
+                child &&
+                typeof child === 'object' &&
+                child.children?.[0] === 'Still being annotated.'
+        );
+        expect(note.props.style.fontStyle).toEqual('italic');
     });
 });
 

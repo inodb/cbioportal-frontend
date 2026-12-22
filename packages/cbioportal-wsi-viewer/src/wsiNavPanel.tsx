@@ -1089,7 +1089,7 @@ function SlideItem({
                         </div>
                     )}
                     {stainUncertain && (
-                        <div style={{ marginTop: 6 }}>
+                        <div style={{ marginTop: 6, fontStyle: 'italic' }}>
                             {IHC_STAIN_UNCERTAIN_NOTE}
                         </div>
                     )}

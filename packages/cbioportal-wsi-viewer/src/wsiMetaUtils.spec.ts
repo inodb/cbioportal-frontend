@@ -148,10 +148,8 @@ describe('buildPathRows', () => {
         const stain = rows.find(row => row.label === 'Stain');
 
         expect(stain?.value).toEqual('IHC (antibody unknown)');
-        expect(stain?.valueTip).toContain(IHC_STAIN_UNCERTAIN_NOTE);
-        expect(
-            stain?.valueTip!.trimEnd().endsWith(IHC_STAIN_UNCERTAIN_NOTE)
-        ).toBe(true);
+        expect(stain?.valueNote).toEqual(IHC_STAIN_UNCERTAIN_NOTE);
+        expect(stain?.valueTip).not.toContain(IHC_STAIN_UNCERTAIN_NOTE);
     });
 
     it('leaves a named IHC stain alone', () => {
@@ -164,7 +162,7 @@ describe('buildPathRows', () => {
         const stain = rows.find(row => row.label === 'Stain');
 
         expect(stain?.value).toEqual('IHC — Ki-67');
-        expect(stain?.valueTip).not.toContain(IHC_STAIN_UNCERTAIN_NOTE);
+        expect(stain?.valueNote).toBeUndefined();
     });
 
     it('leaves an H&E slide alone', () => {
@@ -177,7 +175,7 @@ describe('buildPathRows', () => {
         const stain = rows.find(row => row.label === 'Stain');
 
         expect(stain?.value).toEqual('H&E');
-        expect(stain?.valueTip).not.toContain(IHC_STAIN_UNCERTAIN_NOTE);
+        expect(stain?.valueNote).toBeUndefined();
     });
 
     it('links the sample, shows its type on hover and leaves the block to its own row', () => {

@@ -189,9 +189,8 @@ export function buildPathRows(
                 ? `${stainBadge} (${IHC_STAIN_UNCERTAIN_SUFFIX})`
                 : stainValue(stainBadge, stainName),
             valueTip: `Stain group: ${stainBadge}. Stain: ${stainName ||
-                '—'}. ${stainHelpText(slide.stain_kind)}${
-                stainUncertain ? ` ${IHC_STAIN_UNCERTAIN_NOTE}` : ''
-            }`,
+                '—'}. ${stainHelpText(slide.stain_kind)}`,
+            valueNote: stainUncertain ? IHC_STAIN_UNCERTAIN_NOTE : undefined,
         },
         {
             label: 'Sample',

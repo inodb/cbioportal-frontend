@@ -29,6 +29,8 @@ export interface MetaRow {
     value: React.ReactNode;
     href?: string;
     valueTip?: string;
+    /** An aside under the value's tooltip, set in italics. */
+    valueNote?: string;
     /** Shown only after "Show more". */
     more?: boolean;
 }
@@ -152,12 +154,14 @@ function renderMetaValue(row: MetaRow) {
 /** A cell's text with the portal tooltip when it has a tip. */
 function WithTip({
     tip,
+    note,
     children,
 }: {
     tip?: string;
+    note?: string;
     children: React.ReactNode;
 }) {
-    if (!tip) {
+    if (!tip && !note) {
         return <>{children}</>;
     }
     return (
@@ -165,7 +169,20 @@ function WithTip({
             trigger={['hover']}
             placement="left"
             overlay={
-                <span style={{ display: 'block', maxWidth: 280 }}>{tip}</span>
+                <span style={{ display: 'block', maxWidth: 280 }}>
+                    {tip}
+                    {note && (
+                        <span
+                            style={{
+                                display: 'block',
+                                marginTop: 6,
+                                fontStyle: 'italic',
+                            }}
+                        >
+                            {note}
+                        </span>
+                    )}
+                </span>
             }
         >
             <span style={{ cursor: 'help' }}>{children}</span>
@@ -228,7 +245,7 @@ function MetaTable({ rows }: { rows: ReadonlyArray<MetaRow> }) {
                                 verticalAlign: 'top',
                             }}
                         >
-                            <WithTip tip={row.valueTip}>
+                            <WithTip tip={row.valueTip} note={row.valueNote}>
                                 {renderMetaValue(row)}
                             </WithTip>
                         </td>
