@@ -16,7 +16,7 @@ interface IUsageAgreement {
     useCheckboxes?: boolean;
     expirationInDays?: number;
     dismissButtonText?: string;
-    title?: string;
+    title: string;
 }
 
 @observer
@@ -128,7 +128,7 @@ export default class UsageAgreement extends React.Component<
                                 id="contained-modal-title"
                                 style={{ textAlign: 'center' }}
                             >
-                                {this.props.title || 'Dismiss Agreement'}
+                                {this.props.title}
                             </Modal.Title>
                         </Modal.Header>
                         <Modal.Body style={{ textAlign: 'left' }}>

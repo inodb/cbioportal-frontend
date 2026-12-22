@@ -21,6 +21,7 @@ export function shouldShowGenieWarning() {
 export const GenieAgreement: React.FunctionComponent<{}> = function({}) {
     return (
         <UsageAgreement
+            title={'Data Use Agreement'}
             useCheckboxes={false}
             alertMessage={
                 <>
