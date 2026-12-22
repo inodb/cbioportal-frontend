@@ -1079,7 +1079,7 @@ function SlideItem({
             placement="right"
             mouseEnterDelay={0.4}
             overlay={
-                <div>
+                <div style={{ maxWidth: 280 }}>
                     {tooltipLines.map(line => (
                         <div key={line}>{line}</div>
                     ))}
@@ -1088,7 +1088,11 @@ function SlideItem({
                             {matchBadge.level}-matched to this sequenced sample
                         </div>
                     )}
-                    {stainUncertain && <div>{IHC_STAIN_UNCERTAIN_NOTE}</div>}
+                    {stainUncertain && (
+                        <div style={{ marginTop: 6 }}>
+                            {IHC_STAIN_UNCERTAIN_NOTE}
+                        </div>
+                    )}
                 </div>
             }
         >

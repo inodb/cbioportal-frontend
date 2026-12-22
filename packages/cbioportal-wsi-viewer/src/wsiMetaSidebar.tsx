@@ -164,7 +164,9 @@ function WithTip({
         <DefaultTooltip
             trigger={['hover']}
             placement="left"
-            overlay={<span>{tip}</span>}
+            overlay={
+                <span style={{ display: 'block', maxWidth: 280 }}>{tip}</span>
+            }
         >
             <span style={{ cursor: 'help' }}>{children}</span>
         </DefaultTooltip>

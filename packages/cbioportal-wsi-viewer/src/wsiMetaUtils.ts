@@ -186,7 +186,7 @@ export function buildPathRows(
             label: 'Stain',
             labelTip: 'Staining protocol used for this slide',
             value: stainUncertain
-                ? `${stainBadge} (stain uncertain)`
+                ? `${stainBadge} (${IHC_STAIN_UNCERTAIN_SUFFIX})`
                 : stainValue(stainBadge, stainName),
             valueTip: `Stain group: ${stainBadge}. Stain: ${stainName ||
                 '—'}. ${stainHelpText(slide.stain_kind)}${

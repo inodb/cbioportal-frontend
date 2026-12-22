@@ -138,7 +138,7 @@ describe('buildPathRows', () => {
         expect(stainTip).toContain('Hematoxylin and eosin');
     });
 
-    it('marks an IHC slide with no named stain as uncertain and says why on hover', () => {
+    it('marks an IHC slide with no named stain as antibody unknown and says why on hover', () => {
         const rows = buildPathRows(
             placedSlide('BLOCK', { stain_name: 'IHC', stain_kind: 'ihc' }),
             sample,
@@ -147,7 +147,7 @@ describe('buildPathRows', () => {
         );
         const stain = rows.find(row => row.label === 'Stain');
 
-        expect(stain?.value).toEqual('IHC (stain uncertain)');
+        expect(stain?.value).toEqual('IHC (antibody unknown)');
         expect(stain?.valueTip).toContain(IHC_STAIN_UNCERTAIN_NOTE);
         expect(
             stain?.valueTip!.trimEnd().endsWith(IHC_STAIN_UNCERTAIN_NOTE)
